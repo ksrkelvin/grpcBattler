@@ -1,0 +1,84 @@
+syntax = "proto3";
+
+package game;
+
+option go_package = "proto/";
+
+service GameService {
+	//Player
+	rpc CreatePlayer (CreatePlayerRequest) returns (Player);
+	rpc GetPlayer (PlayerRequest) returns (Player);
+
+	//Rooms
+	rpc ListRooms (Empty) returns (RoomList);
+	rpc JoinRoom (JoinRoomRequest) returns (Room);
+	rpc LeaveRoom (PlayerRequest) returns (Empty);
+
+	//Battle
+	rpc PlaceShip (PlaceShipRequest) returns (Board);
+	rpc Attack (AttackRequest) returns (AttackResult);
+	rpc GetBoard (PlayerRequest) returns (Board);
+}
+
+message Empty{}
+
+message CreatePlayerRequest {
+	string name = 1;
+}
+
+message Player {
+	string id = 1;
+	string name = 2;
+	string room_id = 3;
+}
+
+message Room {
+	string id = 1;
+	repeated string players = 2;
+	bool started = 3;
+}
+
+message RoomList {
+	repeated Room rooms = 1;
+}
+
+message JoinRoomRequest {
+	string player_id = 1;
+	string room_id = 2;
+}
+
+message PlayerRequest {
+	string player_id = 1;
+}
+
+message PlaceShipRequest {
+	string player_id = 1;
+	int32 x = 2;
+	int32 y = 3;
+	int32 size = 4;
+	string direction = 5;
+}
+
+message AttackRequest {
+	string player_id = 1;
+	int32 x = 2;
+	int32 y = 3;
+}
+
+message AttackResult {
+	bool hit =1;
+	bool sunk = 2;
+	int32 x = 3;
+	int32 y = 4;
+	bool game_over = 5;
+}
+
+message Cell {
+	int32 x = 1;
+	int32 y = 2;
+	string state = 3;
+}
+
+message Board {
+	repeated Cell cells = 1;
+}
